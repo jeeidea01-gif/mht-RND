@@ -1,0 +1,1197 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>550kWe 바이오가스 쿼드제너레이션 &amp; 무페널티 탄소포집 ESG 비즈니스 모델</title>
+
+  <!-- Pretendard & Noto Sans KR Web Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '"Noto Sans KR"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            esg: {
+              emerald: '#059669',
+              cyan: '#0284c7',
+              amber: '#d97706',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    /* Custom subtle animations & print optimization */
+    .stage-card {
+      transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stage-card.active {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 24px -8px rgba(2, 132, 199, 0.25);
+    }
+    .gradient-bar {
+      background: linear-gradient(90deg, #d97706 0%, #0284c7 50%, #059669 100%);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background: #059669;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Clean Print / PDF Export Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      header.sticky-nav, .no-print {
+        display: none !important;
+      }
+      section {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        padding-top: 1.25rem !important;
+        padding-bottom: 1.25rem !important;
+      }
+      .shadow-sm, .shadow-md, .shadow-lg, .shadow-xl {
+        box-shadow: none !important;
+        border: 1px solid #e2e8f0 !important;
+      }
+      canvas {
+        max-height: 260px !important;
+      }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky-nav sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center text-emerald-400 font-extrabold text-sm shadow-sm">
+            Q4
+          </div>
+          <div class="leading-tight">
+            <div class="text-sm font-extrabold text-slate-900 tracking-tight">550kWe 쿼드제너레이션</div>
+            <div class="text-[11px] font-medium text-slate-500">ESG 무페널티 탄소포집 모델</div>
+          </div>
+        </div>
+
+        <nav class="hidden lg:flex items-center gap-1 text-sm font-semibold text-slate-600">
+          <a href="#scaleup" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">개요 &amp; 확장 배경</a>
+          <a href="#architecture" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">공정 아키텍처</a>
+          <a href="#thermodynamics" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">에너지·냉각 수지</a>
+          <a href="#comparison" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">기술 비교</a>
+          <a href="#smartfarm" class="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">스마트팜 순환모델</a>
+          <a href="#simulator" class="px-3 py-2 rounded-lg hover:bg-emerald-50 hover:text-emerald-700 transition">ESG 경제성 시뮬레이터</a>
+        </nav>
+
+        <div class="flex items-center gap-2">
+          <button
+            onclick="window.print()"
+            class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition cursor-pointer"
+          >
+            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/>
+            </svg>
+            <span>인쇄 / PDF 저장</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="h-1 w-full gradient-bar"></div>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="relative overflow-hidden bg-slate-900 text-white pt-14 pb-16 sm:pt-20 sm:pb-24">
+    <!-- Subtle decorative grid background -->
+    <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 28px 28px;"></div>
+    <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-4xl">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs sm:text-sm font-semibold mb-6">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          ESG 경영 교육 및 사업 공유 자료 | 550kWe 표준 상용화 모델
+        </div>
+
+        <h1 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-white">
+          550kWe 바이오가스 쿼드제너레이션 &amp;<br class="hidden sm:inline" />
+          <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-sky-300 to-emerald-300">무페널티 탄소포집 ESG 비즈니스 모델</span>
+        </h1>
+
+        <p class="mt-4 text-base sm:text-lg font-medium text-sky-200/90">
+          MAN E3262LE212B 가스엔진 · 50RT 흡수식 냉각 · CALF-20 VTSA · 네덜란드형 스마트팜 연계 및 2030 CBAM 대응
+        </p>
+
+        <p class="mt-6 text-sm sm:text-base text-slate-300 leading-relaxed max-w-3xl">
+          기존 300kWe급 모델의 25~30RT 냉각 병목과 높은 단위 투자비(CAPEX) 한계를 극복하기 위해, 대한민국 바이오가스 발전소 수요가 집중된
+          <strong class="text-white">500~550kWe 표준 상용화 모델(MAN E3262LE212B + 50RT 표준 흡수식 냉온수기)</strong>로 최적화했습니다.
+          엔진 배기 폐열 100% 자급으로 <strong class="text-emerald-300">+30.6% 냉각 여유율</strong>과 <strong class="text-emerald-300">추가 연료비 0원(Zero-Penalty)</strong>을 동시에 달성하며,
+          포집된 생물기원 CO₂를 화훼 스마트팜과 2030 CBAM 탄소 크레딧으로 연결하는 고수익 순환경제 플랫폼입니다.
+        </p>
+      </div>
+
+      <!-- 4 KPI Highlight Cards -->
+      <div class="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+        <!-- KPI 1 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 backdrop-blur-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-400">발전 출력 및 효율</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            </span>
+          </div>
+          <div class="text-3xl font-extrabold text-white">550 <span class="text-lg font-bold text-slate-300">kWe</span></div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">MAN E3262LE212B 바이오가스 전용<br/>종합열효율 <strong class="text-amber-300">89.5%</strong> (축출력 580 kW)</p>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 backdrop-blur-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-sky-400">연간 고순도 CO₂ 포집</span>
+            <span class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z"/></svg>
+            </span>
+          </div>
+          <div class="text-3xl font-extrabold text-white">2,560 <span class="text-lg font-bold text-slate-300">톤/년</span></div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">시간당 320 kg/h · 순도 <strong class="text-sky-300">99.5%+</strong><br/>연간 8,000시간 연속 가동 기준</p>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-6 backdrop-blur-sm">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">운영비(OPEX) 절감</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="text-3xl font-extrabold text-emerald-400">84% <span class="text-lg font-bold text-slate-300">절감</span></div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">연 5,500만 원 (아민 대비 연 3억 방어)<br/>탈착 열원 연료비 <strong class="text-emerald-300">0원</strong></p>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="bg-slate-800/80 border border-emerald-500/40 rounded-2xl p-6 backdrop-blur-sm ring-1 ring-emerald-500/20">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">연간 순현금흐름 (EBITDA)</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </span>
+          </div>
+          <div class="text-3xl font-extrabold text-white">7.62 <span class="text-lg font-bold text-slate-300">억 원/년</span></div>
+          <p class="mt-2 text-xs text-slate-300 leading-relaxed">70% 국고보조 시 자부담 3.6억<br/>투자회수기간 <strong class="text-emerald-300">약 6개월 이내</strong></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+    <!-- SECTION 1: 300kWe -> 550kWe Scale-Up Comparison -->
+    <section id="scaleup" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">01. Scale-Up Strategy</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">왜 550kWe급 표준 모델인가? (300kWe → 550kWe 최적화 배경)</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+          국내 바이오가스 발전소 주력 용량대(500~550kWe)에 맞춰 기성품 50RT 흡수식 냉온수기를 안정 구동하고, 규모의 경제를 통해 투자 효율을 극대화했습니다.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 items-stretch">
+        <!-- 300kWe Limitation Card -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">선행 검토 모델 (한계점)</span>
+              <span class="text-sm font-bold text-slate-400">300 kWe급</span>
+            </div>
+            <h3 class="text-xl font-bold text-slate-800 mb-4">소형 설비의 냉각 병목 &amp; 단위 CAPEX 부담</h3>
+            <ul class="space-y-3 text-sm text-slate-600">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold shrink-0">✕</span>
+                <span><strong>폐열량 한계 (171.4 kW):</strong> 단효용 흡수식 냉동기 구동 시 25~30RT 수준에 그쳐 하절기 외기 상승 및 파울링 대응 여유율 부족</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold shrink-0">✕</span>
+                <span><strong>초소형 기기 단가 상승:</strong> 30RT 미만 흡수식 냉온수기는 기성품 수급이 어렵고 kW당 초기 투자비(CAPEX) 비중이 높음</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold shrink-0">✕</span>
+                <span><strong>포집 규모 제한:</strong> 연간 약 1,400톤 포집으로 대규모 스마트팜 단지 공급 및 크레딧 사업화 확장성 제약</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>적용 냉각기: 25~30 RT</span>
+            <span>연간 CO₂: 약 1,400 톤</span>
+          </div>
+        </div>
+
+        <!-- Center Arrow -->
+        <div class="lg:col-span-1 flex items-center justify-center">
+          <div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center shadow-md rotate-90 lg:rotate-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- 550kWe Optimal Solution Card -->
+        <div class="lg:col-span-5 bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl border border-emerald-500/40 p-6 sm:p-7 shadow-lg flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <span class="px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 text-xs font-bold">대한민국 표준 상용화 모델</span>
+              <span class="text-sm font-extrabold text-emerald-400">550 kWe급 (MAN)</span>
+            </div>
+            <h3 class="text-xl font-bold text-white mb-4">MAN E3262LE212B + 50RT 표준 냉각 최적화</h3>
+            <ul class="space-y-3 text-sm text-slate-200">
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                <span><strong>풍부한 배기 폐열 (342.8 kW):</strong> 12기통 V형 바이오가스 전용(CH₄ 60%·CO₂ 40%, 580 kW 축출력) 엔진으로 열원 완벽 자급</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                <span><strong>50RT 기성품 안정 구동:</strong> 정격 냉각능력 175.85 kW 생산 → 배기가스 급랭 부하(134.6 kW) 대비 <strong class="text-sky-300">+30.6% 안전 여유율</strong> 확보</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="mt-0.5 w-5 h-5 rounded-full bg-emerald-500/25 text-emerald-300 flex items-center justify-center text-xs font-bold shrink-0">✓</span>
+                <span><strong>CAPEX 효율 극대화:</strong> 연간 <strong class="text-emerald-300">2,560톤</strong> 고순도 CO₂ 포집으로 톤당 설비 투자비 대폭 완화 및 6개월 이내 투자 회수</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-6 pt-4 border-t border-slate-700 flex items-center justify-between text-xs text-emerald-300 font-semibold">
+            <span>적용 냉각기: 표준 50 RT (175.85 kW)</span>
+            <span>연간 CO₂: 2,560 톤 (+83%)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: 5-Stage Quadgeneration Interactive Process Architecture -->
+    <section id="architecture" class="scroll-mt-24">
+      <div class="mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-600">02. Quadgeneration Architecture</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">5단계 무페널티 쿼드제너레이션 공정 아키텍처</h2>
+          <p class="text-sm sm:text-base text-slate-600 mt-2">
+            각 공정 단계를 클릭하면 상세 엔지니어링 제원과 열역학적 역할을 확인할 수 있습니다.
+          </p>
+        </div>
+        <div class="inline-flex items-center gap-2 text-xs font-semibold text-slate-500 bg-white px-3 py-1.5 rounded-full border border-slate-200 self-start">
+          <span class="w-2 h-2 rounded-full bg-amber-500"></span> 열회수
+          <span class="w-2 h-2 rounded-full bg-sky-500 ml-1"></span> 4℃ 급랭
+          <span class="w-2 h-2 rounded-full bg-emerald-500 ml-1"></span> 탄소포집·액화
+        </div>
+      </div>
+
+      <!-- 5 Interactive Stage Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5" id="stageContainer">
+        <!-- Stage 1 -->
+        <button type="button" data-stage="0" class="stage-card active text-left bg-white rounded-2xl p-4 border-2 border-amber-500 shadow-sm cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-amber-100 text-amber-800">STAGE 01</span>
+            <span class="text-xs font-bold text-slate-400">452℃</span>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900 leading-snug">550kWe MAN 바이오가스 엔진</h3>
+          <p class="mt-2 text-xs text-slate-600 leading-relaxed">배기가스 3,138 kg/h 배출 · 전력 550 kWe + 재킷 온수 318 kW</p>
+        </button>
+
+        <!-- Stage 2 -->
+        <button type="button" data-stage="1" class="stage-card text-left bg-white rounded-2xl p-4 border border-slate-200 hover:border-amber-400 shadow-sm cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-orange-100 text-orange-800">STAGE 02</span>
+            <span class="text-xs font-bold text-slate-400">400~420℃</span>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900 leading-snug">Pre-Cooler &amp; DOC+SCR</h3>
+          <p class="mt-2 text-xs text-slate-600 leading-relaxed">촉매 열화 차단 · NOx 95%+ 제거 · 고온 엑서지 20~25 kW 회수</p>
+        </button>
+
+        <!-- Stage 3 -->
+        <button type="button" data-stage="2" class="stage-card text-left bg-white rounded-2xl p-4 border border-slate-200 hover:border-indigo-400 shadow-sm cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800">STAGE 03</span>
+            <span class="text-xs font-bold text-slate-400">동력 자급</span>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900 leading-snug">랭킨사이클(ORC) 터빈</h3>
+          <p class="mt-2 text-xs text-slate-600 leading-relaxed">팽창 동력 자급 생성 → 75 bar CO₂ 액화 압축기 직결 구동</p>
+        </button>
+
+        <!-- Stage 4 -->
+        <button type="button" data-stage="3" class="stage-card text-left bg-white rounded-2xl p-4 border border-slate-200 hover:border-sky-400 shadow-sm cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-sky-100 text-sky-800">STAGE 04</span>
+            <span class="text-xs font-bold text-slate-400">120℃ → 4℃</span>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900 leading-snug">폐열회수 &amp; 50RT 4℃ 급랭</h3>
+          <p class="mt-2 text-xs text-slate-600 leading-relaxed">342.8 kW 회수 · 50RT 냉수(175.85 kW) 생산 · 수분 85% 응축</p>
+        </button>
+
+        <!-- Stage 5 -->
+        <button type="button" data-stage="4" class="stage-card text-left bg-white rounded-2xl p-4 border border-slate-200 hover:border-emerald-400 shadow-sm cursor-pointer">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">STAGE 05</span>
+            <span class="text-xs font-bold text-slate-400">99.5%+ CO₂</span>
+          </div>
+          <h3 class="text-sm font-extrabold text-slate-900 leading-snug">CALF-20 4-Bed VTSA &amp; 액화</h3>
+          <p class="mt-2 text-xs text-slate-600 leading-relaxed">91.6 kW 폐열 탈착 · 45만 회 내구성 MOF · 320 kg/h 생산</p>
+        </button>
+      </div>
+
+      <!-- Interactive Detail Callout Panel -->
+      <div id="stageDetailPanel" class="mt-5 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+        <!-- Populated dynamically by JS -->
+      </div>
+    </section>
+
+    <!-- SECTION 3: Quantitative Thermodynamics & Cooling Balance -->
+    <section id="thermodynamics" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-sky-600">03. Energy &amp; Mass Balance</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">정량적 열역학 · 50RT 냉각 수지 검증</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+          회수된 배기 폐열 342.8 kW는 50RT 흡수식 냉온수기(251.2 kW)와 TSA 탈착탑(91.6 kW)에 오차 0.0 kW로 완벽 배분됩니다.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Chart 1: Fuel Input 1,480 kW Distribution -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">연료 입력 1,480 kW 열량 배분</h3>
+              <p class="text-xs text-slate-500 mt-0.5">MAN E3262LE212B 정격 100% 부하 기준 (종합 열효율 89.5%)</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold">오차 0.0 kW 자립</span>
+          </div>
+          <div class="relative h-64 sm:h-72">
+            <canvas id="energyBalanceChart"></canvas>
+          </div>
+          <div class="mt-4 p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-600 flex flex-wrap gap-x-4 gap-y-1">
+            <span><strong class="text-amber-600">배기 폐열 342.8 kW 상세:</strong></span>
+            <span>50RT 흡수식 구동 <strong>251.2 kW</strong></span>
+            <span>+</span>
+            <span>TSA 탈착 열원 <strong>91.6 kW</strong></span>
+          </div>
+        </div>
+
+        <!-- Chart 2: 50RT Cooling Capacity vs Required Load -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-base font-extrabold text-slate-900">50RT 냉각 능력 vs 배기가스 급랭 요구 부하</h3>
+                <p class="text-xs text-slate-500 mt-0.5">120℃ → 4℃ 급랭 및 수분 85% 응축 제거 기준</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-sky-50 text-sky-700 text-xs font-extrabold">+30.6% 안전 여유율</span>
+            </div>
+            <div class="relative h-56 sm:h-64">
+              <canvas id="coolingBalanceChart"></canvas>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2 text-center">
+            <div class="p-2.5 rounded-xl bg-sky-50 border border-sky-100">
+              <div class="text-[11px] font-semibold text-sky-700">50RT 정격 생산</div>
+              <div class="text-base font-extrabold text-sky-900">175.85 kW</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-[11px] font-semibold text-slate-600">실제 급랭 부하</div>
+              <div class="text-base font-extrabold text-slate-900">134.6 kW</div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-100">
+              <div class="text-[11px] font-semibold text-emerald-700">잉여 냉열 여유</div>
+              <div class="text-base font-extrabold text-emerald-800">+41.25 kW</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Mass Balance Summary Strip -->
+      <div class="mt-6 bg-slate-900 text-white rounded-2xl p-5 sm:p-6 shadow-sm">
+        <div class="text-xs font-bold uppercase tracking-wider text-sky-400 mb-3">정량적 물질 수지 요약 (Mass Balance · 550kWe 정격)</div>
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-700/80">
+          <div class="pt-2 sm:pt-0 sm:pr-4">
+            <div class="text-xs text-slate-400">바이오가스 연료 투입</div>
+            <div class="text-xl font-extrabold text-white mt-0.5">295.7 <span class="text-xs font-normal text-slate-300">kg/h</span></div>
+            <div class="text-[11px] text-slate-400">CH₄ 60% · CO₂ 40%</div>
+          </div>
+          <div class="pt-2 sm:pt-0 sm:px-4">
+            <div class="text-xs text-slate-400">습식 배기가스 배출</div>
+            <div class="text-xl font-extrabold text-amber-300 mt-0.5">3,138.0 <span class="text-xs font-normal text-slate-300">kg/h</span></div>
+            <div class="text-[11px] text-slate-400">건식 2,095 Nm³/h · 452℃</div>
+          </div>
+          <div class="pt-2 sm:pt-0 sm:px-4">
+            <div class="text-xs text-slate-400">4℃ 급랭 응축수 제거</div>
+            <div class="text-xl font-extrabold text-sky-300 mt-0.5">45.2 <span class="text-xs font-normal text-slate-300">kg/h</span></div>
+            <div class="text-[11px] text-slate-400">기수분리기 자동 드레인</div>
+          </div>
+          <div class="pt-2 sm:pt-0 sm:pl-4">
+            <div class="text-xs text-slate-400">고순도 CO₂ 포집 생산</div>
+            <div class="text-xl font-extrabold text-emerald-400 mt-0.5">320.0 <span class="text-xs font-normal text-slate-300">kg/h</span></div>
+            <div class="text-[11px] text-emerald-300 font-semibold">연 2,560톤 (회수율 90.0%)</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Amine Wet Capture vs Zero-Penalty CALF-20 VTSA -->
+    <section id="comparison" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">04. Technology Comparison</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">기존 아민(MEA) 습식 포집 vs 무페널티 CALF-20 VTSA</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+          소규모 분산전원에서 기존 아민 공법은 막대한 스팀 비용으로 수익성이 성립하지 않지만, CALF-20 VTSA는 폐열 100% 자급으로 OPEX를 84% 절감합니다.
+        </p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-900 text-white text-xs sm:text-sm">
+                <th class="py-4 px-5 font-bold w-1/5">비교 항목</th>
+                <th class="py-4 px-5 font-bold w-2/5 text-slate-300">기존 아민(MEA) 습식 포집</th>
+                <th class="py-4 px-5 font-bold w-2/5 bg-emerald-700 text-white">무페널티 CALF-20 VTSA (제안 모델)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 text-xs sm:text-sm">
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-4 px-5 font-bold text-slate-900">재생 열에너지</td>
+                <td class="py-4 px-5 text-slate-600">
+                  <span class="inline-block px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-bold text-xs mb-1">고에너지 소모</span><br/>
+                  3.5 ~ 4.2 GJ/톤 (발전 출력 25~30% 잠식, 별도 스팀 보일러 필수)
+                </td>
+                <td class="py-4 px-5 bg-emerald-50/40 text-slate-800">
+                  <span class="inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs mb-1">연료비 0원 (Zero-Penalty)</span><br/>
+                  <strong class="text-emerald-700">1.03 GJ/톤</strong> (엔진 배기 폐열 100% 자급, 39 kJ/mol 저에너지 탈착)
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-4 px-5 font-bold text-slate-900">전처리 냉각 방식</td>
+                <td class="py-4 px-5 text-slate-600">외기 냉각탑 기반 (35~40℃ 수준, 하절기 효율 저하)</td>
+                <td class="py-4 px-5 bg-emerald-50/40 text-slate-800">
+                  <strong class="text-sky-700">50RT 흡수식 4℃ 급랭</strong> (수분 85% 응축 제거 및 물리 흡착 극대화)
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-4 px-5 font-bold text-slate-900">CO₂ 압축 동력</td>
+                <td class="py-4 px-5 text-slate-600">외부 전력망 대량 소모 (운전 전력비 가중)</td>
+                <td class="py-4 px-5 bg-emerald-50/40 text-slate-800">
+                  <strong class="text-indigo-700">랭킨사이클(ORC) 터빈 동력 직결 자급</strong> (75 bar 고순도 액화)
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/80">
+                <td class="py-4 px-5 font-bold text-slate-900">환경 · 안전성</td>
+                <td class="py-4 px-5 text-slate-600">아민 용매 산화 분해, 설비 부식, 니트로사민 독성 및 폐액 처리 부담</td>
+                <td class="py-4 px-5 bg-emerald-50/40 text-slate-800">
+                  <strong class="text-emerald-700">소수성 CALF-20 MOF</strong> (45만 회 내구성, 수명 3~5년, 유해폐액 ZERO)
+                </td>
+              </tr>
+              <tr class="bg-slate-50 font-semibold">
+                <td class="py-4 px-5 font-extrabold text-slate-900">연간 OPEX<br/><span class="text-[11px] font-normal text-slate-500">(550kWe 기준)</span></td>
+                <td class="py-4 px-5 text-rose-700 text-base font-extrabold">약 3.5억 원 / 년</td>
+                <td class="py-4 px-5 bg-emerald-100/70 text-emerald-900 text-base font-extrabold">
+                  약 5,500만 원 / 년
+                  <span class="ml-2 inline-block px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold">84% 절감 · 연 3억 방어</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: Dutch-Style Floriculture & Smart Farm Circular Ecosystem -->
+    <section id="smartfarm" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">05. Circular Bio-Economy</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">네덜란드형 화훼 · 스마트팜 4중 순환 생태계</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+          야간 보광 LED를 도입한 고부가 화훼 단지(장미·국화·거베라)와 연계하여 발전소의 전력·열·생물기원 CO₂를 24시간 100% 소화하는 ESG 상생 모델입니다.
+        </p>
+      </div>
+
+      <!-- 3-Resource Flow Visual -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Left: Biogas Power Plant -->
+          <div class="lg:col-span-3 bg-slate-900 text-white rounded-2xl p-6 text-center shadow-md">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            </div>
+            <div class="text-xs font-bold text-emerald-400 uppercase">Energy &amp; Carbon Hub</div>
+            <h3 class="text-lg font-extrabold mt-1">550kWe 바이오가스 발전소</h3>
+            <p class="text-xs text-slate-300 mt-2">가축분뇨·음식물·하수슬러지<br/>유기성 폐자원 에너지화</p>
+          </div>
+
+          <!-- Center: 3 Resource Channels -->
+          <div class="lg:col-span-6 space-y-3">
+            <!-- Channel 1: Power -->
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-sm shrink-0">⚡</span>
+                <div>
+                  <div class="text-xs font-extrabold text-amber-900">야간 잉여 전력 (550 kWe)</div>
+                  <div class="text-xs text-amber-800">인공 보광 LED 구동 → 야간 광합성 지속 유도</div>
+                </div>
+              </div>
+              <span class="text-amber-600 font-bold text-lg">→</span>
+            </div>
+
+            <!-- Channel 2: Biogenic CO2 -->
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-sm shrink-0">CO₂</span>
+                <div>
+                  <div class="text-xs font-extrabold text-emerald-900">고순도 Biogenic CO₂ (320 kg/h · 연 2,560톤)</div>
+                  <div class="text-xs text-emerald-800">600~1,000 ppm 정밀 탄산시비 · <strong class="underline">안전 인터록(에틸렌 &lt; 0.05 ppm)</strong></div>
+                </div>
+              </div>
+              <span class="text-emerald-600 font-bold text-lg">→</span>
+            </div>
+
+            <!-- Channel 3: Jacket Hot Water -->
+            <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-sky-50 border border-sky-200">
+              <div class="flex items-center gap-3">
+                <span class="w-9 h-9 rounded-lg bg-sky-600 text-white flex items-center justify-center font-bold text-sm shrink-0">♨</span>
+                <div>
+                  <div class="text-xs font-extrabold text-sky-900">엔진 재킷 온수 폐열 (318 kW+)</div>
+                  <div class="text-xs text-sky-800">축열조 연계 동절기 온실 바닥 난방 (면세유·전기 난방비 절감)</div>
+                </div>
+              </div>
+              <span class="text-sky-600 font-bold text-lg">→</span>
+            </div>
+          </div>
+
+          <!-- Right: Smart Farm -->
+          <div class="lg:col-span-3 bg-gradient-to-br from-emerald-600 to-teal-700 text-white rounded-2xl p-6 text-center shadow-md">
+            <div class="w-12 h-12 mx-auto rounded-xl bg-white/20 text-white flex items-center justify-center mb-3">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+            </div>
+            <div class="text-xs font-bold text-emerald-100 uppercase">Anchor Off-taker</div>
+            <h3 class="text-lg font-extrabold mt-1">고부가 화훼 스마트팜</h3>
+            <p class="text-xs text-emerald-100 mt-2">장미 · 국화 · 거베라<br/>네덜란드형 24h 보광 재배</p>
+          </div>
+        </div>
+
+        <!-- 3 Impact Callouts -->
+        <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-2xl font-extrabold text-emerald-600">40% 단축</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">작물 생육 기간 혁신</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">파종부터 수확까지 기간 40% 단축으로 연간 작기 회전율 1.5~1.6배 확대 및 성수기 정밀 출하 가능</p>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-2xl font-extrabold text-sky-600">특품 품질</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">화경 · 줄기 발육 극대화</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">충분한 탄소 동화 작용으로 꽃 크기(화경), 줄기 굵기, 색택이 대폭 향상되어 경매 최고가 및 소비자 만족도 제고</p>
+          </div>
+          <div class="p-5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-2xl font-extrabold text-amber-600">24h 매칭</div>
+            <div class="text-sm font-bold text-slate-900 mt-1">에너지 · 탄소 수급 불균형 해소</div>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">야간 보광 조명과 탄산시비를 동시 가동하여 발전소의 야간 잉여 전력과 CO₂를 낭비 없이 100% 소비</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Interactive ESG Financial Simulator & 2030 CBAM -->
+    <section id="simulator" class="scroll-mt-24">
+      <div class="mb-8">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-600">06. Financial Simulator &amp; 2030 CBAM</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">인터랙티브 ESG 경제성 시뮬레이터 (CAPEX · OPEX · ROI)</h2>
+        <p class="text-sm sm:text-base text-slate-600 mt-2">
+          기업 규모별 환경부 국고보조금, 2030년 EU CBAM 탄소 가격, 스마트팜 CO₂ 직공급 단가를 조정하여 실시간 수익성과 10개년 누적 현금흐름을 확인해 보세요.
+        </p>
+      </div>
+
+      <!-- Interactive Controls Panel -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm mb-6">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Control 1: Subsidy -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+              1. 기업 규모 (환경부 탄소중립설비 지원사업)
+            </label>
+            <div class="grid grid-cols-2 gap-2" id="subsidyGroup">
+              <button type="button" data-subsidy="0.7" class="sim-btn-subsidy px-3 py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 cursor-pointer transition">
+                중소기업 70%<br/><span class="font-normal text-[11px]">자부담 3.6억</span>
+              </button>
+              <button type="button" data-subsidy="0.5" class="sim-btn-subsidy px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                중견·공공 50%<br/><span class="font-normal text-[11px]">자부담 6.0억</span>
+              </button>
+              <button type="button" data-subsidy="0.3" class="sim-btn-subsidy px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                대기업 30%<br/><span class="font-normal text-[11px]">자부담 8.4억</span>
+              </button>
+              <button type="button" data-subsidy="0.0" class="sim-btn-subsidy px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition">
+                보조금 미적용<br/><span class="font-normal text-[11px]">총 CAPEX 12.0억</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Control 2: Carbon Price Scenario -->
+          <div>
+            <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5">
+              2. 탄소 크레딧 시나리오 (K-ETS / 2030 CBAM)
+            </label>
+            <div class="space-y-2" id="carbonGroup">
+              <button type="button" data-carbon="2026" class="sim-btn-carbon w-full text-left px-4 py-3 rounded-xl text-xs font-bold border-2 border-sky-600 bg-sky-50 text-sky-900 cursor-pointer transition flex items-center justify-between">
+                <span>2026 K-ETS 기준 (2.5만 원/톤)</span>
+                <span class="text-[11px] font-semibold text-sky-700">연 0.49억</span>
+              </button>
+              <button type="button" data-carbon="2030" class="sim-btn-carbon w-full text-left px-4 py-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between">
+                <span>2030 EU CBAM 수렴 (10만 원/톤)</span>
+                <span class="text-[11px] font-semibold text-emerald-700">연 4.53억</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Control 3: CO2 Direct Supply Price Slider -->
+          <div class="flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <label for="co2PriceSlider" class="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                  3. 스마트팜 CO₂ 직공급 단가
+                </label>
+                <span id="co2PriceDisplay" class="text-base font-extrabold text-emerald-700">30만 원 / 톤</span>
+              </div>
+              <input
+                id="co2PriceSlider"
+                type="range"
+                min="25"
+                max="40"
+                step="1"
+                value="30"
+                class="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer mt-2"
+              />
+              <div class="flex justify-between text-[11px] text-slate-400 font-medium mt-1.5">
+                <span>25만 원 (상생 최저)</span>
+                <span>30만 원 (권장)</span>
+                <span>40만 원 (시중가)</span>
+              </div>
+            </div>
+            <div class="mt-3 p-2.5 rounded-lg bg-slate-50 border border-slate-100 text-[11px] text-slate-600">
+              시중 액화탄산 공급가(35~50만 원/톤) 대비 배관 직공급으로 농가 원가를 절감하는 상생 단가 기준
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live KPI Outputs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">실제 자부담 CAPEX</div>
+          <div id="outCapex" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1">3.60억 원</div>
+          <div id="outCapexSub" class="text-[11px] text-emerald-600 font-semibold mt-1">총 12.0억 중 70% 국고보조</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+          <div class="text-xs font-bold text-slate-500">연간 총 매출 (CO₂ + 크레딧)</div>
+          <div id="outRevenue" class="text-2xl sm:text-3xl font-extrabold text-sky-700 mt-1">8.17억 원</div>
+          <div id="outRevenueSub" class="text-[11px] text-slate-500 mt-1">CO₂ 7.68억 + 크레딧 0.49억</div>
+        </div>
+        <div class="bg-white rounded-2xl border border-emerald-200 bg-emerald-50/30 p-5 shadow-sm">
+          <div class="text-xs font-bold text-emerald-700">연간 순현금흐름 (EBITDA)</div>
+          <div id="outEbitda" class="text-2xl sm:text-3xl font-extrabold text-emerald-700 mt-1">7.62억 원</div>
+          <div class="text-[11px] text-slate-500 mt-1">연간 OPEX 0.55억 원 차감</div>
+        </div>
+        <div class="bg-slate-900 text-white rounded-2xl p-5 shadow-sm">
+          <div class="text-xs font-bold text-amber-300">투자회수기간 (Payback)</div>
+          <div id="outPayback" class="text-2xl sm:text-3xl font-extrabold text-white mt-1">약 5.7개월</div>
+          <div id="outPaybackSub" class="text-[11px] text-emerald-300 font-semibold mt-1">0.47년 (10년 누적 +72.6억)</div>
+        </div>
+      </div>
+
+      <!-- 10-Year Cumulative Cash Flow Chart + CAPEX/OPEX Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Chart -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="text-base font-extrabold text-slate-900">10개년 누적 순현금흐름 (Cumulative Cash Flow)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">선택한 보조금 · 탄소가격 · CO₂ 단가 시나리오 실시간 반영</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">단위: 억 원</span>
+          </div>
+          <div class="relative h-72">
+            <canvas id="cashFlowChart"></canvas>
+          </div>
+        </div>
+
+        <!-- CAPEX & OPEX Breakdown + K-ETS/CBAM Note -->
+        <div class="lg:col-span-5 space-y-4">
+          <!-- CAPEX Breakdown -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">총 CAPEX 구성 (12.0억 원)</h3>
+              <span class="text-xs font-bold text-slate-500">550kWe 연계 기준</span>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-600">4-Bed VTSA 반응기 &amp; CALF-20 (800kg)</span>
+                <span class="font-bold text-slate-900">4.8억 원</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-600">전처리(Pre-Cooler·DOC+SCR) &amp; 열교환</span>
+                <span class="font-bold text-slate-900">2.5억 원</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-600">ORC 터빈 압축기 · 버퍼탱크 · 온실 배관</span>
+                <span class="font-bold text-slate-900">2.5억 원</span>
+              </div>
+              <div class="flex justify-between py-1">
+                <span class="text-slate-600">50RT 흡수식 냉온수기 &amp; 급랭 코일</span>
+                <span class="font-bold text-slate-900">2.2억 원</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- OPEX Breakdown -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-extrabold text-slate-900">연간 OPEX 구성 (5,500만 원/년)</h3>
+              <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">아민 대비 -84%</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-100">
+                <div class="text-emerald-700 font-semibold">탈착 열원 연료비</div>
+                <div class="text-sm font-extrabold text-emerald-900">0 원</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-slate-500 font-semibold">보조 동력 전력비</div>
+                <div class="text-sm font-extrabold text-slate-900">2,500만 원</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-slate-500 font-semibold">정기 유지보수·계측</div>
+                <div class="text-sm font-extrabold text-slate-900">2,200만 원</div>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-100">
+                <div class="text-slate-500 font-semibold">MOF 보충(3~5년)</div>
+                <div class="text-sm font-extrabold text-slate-900">800만 원</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- K-ETS & 2030 CBAM Credit Note -->
+          <div class="bg-sky-950 text-white rounded-2xl p-5 shadow-sm">
+            <div class="text-xs font-extrabold text-sky-300 uppercase tracking-wider mb-1.5">K-ETS &amp; 2030 CBAM 크레딧 가치</div>
+            <p class="text-xs text-slate-200 leading-relaxed">
+              한국환경공단 바이오가스 CHP 감축원단위(3,590.7 tCO₂eq/MW × 0.55 MW) 적용 시 <strong class="text-white">연간 1,974.9 tCO₂eq</strong> 공식 감축 실적을 확보합니다.
+              2030년 EU CBAM 본격화(10만 원/톤) 시 생물기원(Biogenic) CO₂ 상쇄 크레딧(KOC/VCM) Off-take만으로 <strong class="text-emerald-300">연간 2억~4.5억 원</strong>의 추가 현금흐름이 창출됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 text-slate-400 border-t border-slate-800 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+        <div class="text-xs leading-relaxed max-w-3xl">
+          <strong class="text-slate-200 block mb-1">ESG 경영 교육 및 사업 공유 안내</strong>
+          본 자료는 550kWe MAN E3262LE212B 바이오가스 열병합 발전 연계 무페널티 탄소포집 및 스마트팜 사업성 검토 보고서와 한국환경공단 온실가스 감축원단위 가이드라인(2024.05)을 기반으로 제작된 ESG 경영 교육 및 사업 공유용 인포그래픽입니다.
+        </div>
+        <div class="text-xs text-slate-500 shrink-0">
+          © 2026 Zero-Penalty Quadgeneration ESG Initiative
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Interactive Scripts & Charts -->
+  <script>
+    // =========================================================================
+    // 1. Interactive 5-Stage Process Architecture Detail Data
+    // =========================================================================
+    const stageDetails = [
+      {
+        badge: 'STAGE 01 · 동력 및 열원 생산',
+        badgeClass: 'bg-amber-100 text-amber-800',
+        title: '550kWe MAN E3262LE212B 바이오가스 열병합 엔진',
+        desc: '메탄(CH₄) 60% · CO₂ 40% 조성의 바이오가스(Special Gas) 연소에 특화된 12기통 90° V형 4행정 오토 사이클 엔진입니다. 1,800 rpm(60 Hz) 운전 시 580 kW 유효 축출력(발전단 550 kWe)과 89.5%의 압도적인 종합 열효율을 달성합니다.',
+        metrics: [
+          { label: '정격 연료 입력', value: '1,480 kW (295.7 kg/h)' },
+          { label: '배기가스 배출', value: '3,138 kg/h (452℃)' },
+          { label: '엔진 재킷 온수', value: '318.0 kW (온실 난방)' },
+          { label: '발전 / 종합 효율', value: '39.2% / 89.5%' }
+        ]
+      },
+      {
+        badge: 'STAGE 02 · 고온 전처리 및 촉매 보호',
+        badgeClass: 'bg-orange-100 text-orange-800',
+        title: '스크류 동관 Pre-Cooler & 일체형 DOC + SCR 촉매 반응기',
+        desc: '452℃ 고온 배기가스를 스크류 동관 Pre-Cooler로 400~420℃까지 안정적으로 감온하여 SCR 촉매의 열화와 암모니아 산화를 원천 차단합니다. 내식성 Cu-Ni 합금/SUS316L 복합 전열관을 적용하며, DOC+SCR을 통해 NOx 95% 이상 및 에틸렌·CO를 완벽 제거합니다.',
+        metrics: [
+          { label: '감온 제어 구간', value: '452℃ → 400~420℃' },
+          { label: '고온 엑서지 회수', value: '20 ~ 25 kW (ORC 연계)' },
+          { label: 'NOx 저감 성능', value: '95% 이상 무해화' },
+          { label: '에틸렌 · CO 제거', value: 'DOC 산화 (화훼 보호)' }
+        ]
+      },
+      {
+        badge: 'STAGE 03 · 압축 동력 자급',
+        badgeClass: 'bg-indigo-100 text-indigo-800',
+        title: '랭킨사이클(ORC) 터빈 팽창기 & 다단 터보 압축기 직결',
+        desc: 'Pre-Cooler에서 회수된 고온 엑서지와 배기 열원을 유기랭킨사이클(ORC) 터빈으로 전환하여 기계적 팽창 동력을 자급 생산합니다. 이 동력을 다단 터보 압축기에 직결 구동함으로써 외부 전력망 소모 없이 탈착된 CO₂를 75 bar 고순도 액체 상태로 압축·저장합니다.',
+        metrics: [
+          { label: '동력 변환 방식', value: 'ORC 터빈 기계동력 직결' },
+          { label: '외부 압축 전력', value: '0 kWe (에너지 자급)' },
+          { label: 'CO₂ 액화 압력', value: '75 bar 고순도 액화' },
+          { label: '시스템 시너지', value: '무페널티 CCUS 완성' }
+        ]
+      },
+      {
+        badge: 'STAGE 04 · 폐열 분배 및 4℃ 급랭',
+        badgeClass: 'bg-sky-100 text-sky-800',
+        title: '응축형 폐열회수(342.8 kW) & 50RT 표준 흡수식 냉온수기',
+        desc: '배기가스를 120℃로 냉각하며 회수한 342.8 kW 폐열 중 251.2 kW를 50RT 흡수식 냉온수기(COP 0.7)에 투입해 175.85 kW의 4℃ 저온 냉수를 생산합니다. Carrol-H₂O/EG 첨가제로 결정화를 방지하며, 배기가스를 4℃로 급랭해 포화 수분 85%(45.2 kg/h)를 응축 배출합니다.',
+        metrics: [
+          { label: '50RT 투입 폐열', value: '251.2 kW (COP 0.7)' },
+          { label: '정격 냉각 능력', value: '175.85 kW (4℃ 냉수)' },
+          { label: '급랭 요구 부하', value: '134.6 kW (잠열 포함)' },
+          { label: '냉각 안전 여유율', value: '+30.6% (+41.25 kW)' }
+        ]
+      },
+      {
+        badge: 'STAGE 05 · 고순도 연속 포집',
+        badgeClass: 'bg-emerald-100 text-emerald-800',
+        title: 'CALF-20 MOF 4-Bed VTSA 연속 흡착·탈착 시스템',
+        desc: '강한 소수성 포켓으로 수분 붕괴를 원천 차단하는 CALF-20 MOF(약 800kg, 45만 회 내구성)를 4-Bed VTSA로 연속 운전합니다. 4℃ 저온 흡착 후 남은 배기 폐열 91.6 kW(120℃)와 진공 탈착을 결합해 순도 99.5% 이상의 고순도 CO₂를 시간당 320 kg(연 2,560톤) 생산합니다.',
+        metrics: [
+          { label: '탈착 열원 배분', value: '91.6 kW (100% 폐열)' },
+          { label: '흡착제 내구성', value: '45만 회 (수명 3~5년)' },
+          { label: '포집 회수율 / 순도', value: '90.0% / 99.5%+' },
+          { label: '연간 CO₂ 생산량', value: '2,560 톤/년 (8,000h)' }
+        ]
+      }
+    ];
+
+    function renderStageDetail(index) {
+      const item = stageDetails[index];
+      const panel = document.getElementById('stageDetailPanel');
+      panel.innerHTML = `
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="lg:w-3/5">
+            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-extrabold ${item.badgeClass} mb-2">${item.badge}</span>
+            <h4 class="text-lg sm:text-xl font-extrabold text-slate-900">${item.title}</h4>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">${item.desc}</p>
+          </div>
+          <div class="lg:w-2/5 grid grid-cols-2 gap-3">
+            ${item.metrics.map(m => `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                <div class="text-[11px] font-semibold text-slate-500">${m.label}</div>
+                <div class="text-sm font-extrabold text-slate-900 mt-0.5">${m.value}</div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // Update active card styles
+      const cards = document.querySelectorAll('#stageContainer .stage-card');
+      cards.forEach((card, i) => {
+        if (i === index) {
+          card.classList.add('active', 'border-2', 'border-sky-600', 'ring-2', 'ring-sky-100');
+          card.classList.remove('border', 'border-slate-200', 'border-amber-500');
+        } else {
+          card.classList.remove('active', 'border-2', 'border-sky-600', 'border-amber-500', 'ring-2', 'ring-sky-100');
+          card.classList.add('border', 'border-slate-200');
+        }
+      });
+    }
+
+    document.querySelectorAll('#stageContainer .stage-card').forEach(btn => {
+      btn.addEventListener('click', () => {
+        renderStageDetail(Number(btn.dataset.stage));
+      });
+    });
+
+    // =========================================================================
+    // 2. Chart.js Visualizations (Thermodynamics & Cooling Balance)
+    // =========================================================================
+    let energyChart, coolingChart, cashFlowChart;
+
+    function initStaticCharts() {
+      // Chart 1: Fuel Input 1,480 kW Distribution
+      const ctx1 = document.getElementById('energyBalanceChart').getContext('2d');
+      energyChart = new Chart(ctx1, {
+        type: 'doughnut',
+        data: {
+          labels: [
+            '유효 축출력 (580.0 kW · 39.2%)',
+            '배기 회수 폐열 (342.8 kW · 23.2%)',
+            '엔진 재킷 온수 (318.0 kW · 21.5%)',
+            '혼합기 냉각수 (121.1 kW · 8.2%)',
+            '잔여 / 방열 손실 (118.1 kW · 7.9%)'
+          ],
+          datasets: [{
+            data: [580.0, 342.8, 318.0, 121.1, 118.1],
+            backgroundColor: ['#0f172a', '#d97706', '#059669', '#0284c7', '#cbd5e1'],
+            borderWidth: 2,
+            borderColor: '#ffffff',
+            hoverOffset: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '58%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: {
+                boxWidth: 12,
+                padding: 12,
+                font: { family: 'Pretendard, Noto Sans KR', size: 11, weight: '600' },
+                color: '#334155'
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw.toFixed(1)} kW (${((ctx.raw / 1480) * 100).toFixed(1)}%)`
+              }
+            }
+          }
+        }
+      });
+
+      // Chart 2: 50RT Cooling Capacity vs Required Load
+      const ctx2 = document.getElementById('coolingBalanceChart').getContext('2d');
+      coolingChart = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: ['50RT 정격 냉각 생산', '실제 급랭 요구 부하'],
+          datasets: [
+            {
+              label: '50RT 정격 생산 능력 (kW)',
+              data: [175.85, 0],
+              backgroundColor: '#0284c7',
+              borderRadius: 8,
+              barThickness: 34
+            },
+            {
+              label: '배기가스 현열 부하 (kW)',
+              data: [0, 106.1],
+              backgroundColor: '#f59e0b',
+              borderRadius: 8,
+              barThickness: 34
+            },
+            {
+              label: '수증기 응축 잠열 (kW)',
+              data: [0, 28.5],
+              backgroundColor: '#64748b',
+              borderRadius: 8,
+              barThickness: 34
+            }
+          ]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: {
+              stacked: true,
+              max: 200,
+              grid: { color: '#f1f5f9' },
+              title: { display: true, text: '냉각 열량 (kW)', font: { size: 11, weight: '600' } }
+            },
+            y: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: 'Pretendard, Noto Sans KR', size: 12, weight: '700' }, color: '#0f172a' }
+            }
+          },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                boxWidth: 12,
+                font: { family: 'Pretendard, Noto Sans KR', size: 11, weight: '600' }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ctx.raw > 0 ? ` ${ctx.dataset.label}: ${ctx.raw} kW` : ''
+              }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 3. Interactive ESG Financial Simulator Logic
+    // =========================================================================
+    const simState = {
+      subsidyRate: 0.7,     // 70% default (중소기업)
+      carbonScenario: '2026', // '2026' (2.5만/톤 * 1,974.9톤) or '2030' (10만/톤 * 4,534.9톤)
+      co2PriceMan: 30       // 30만 원/톤 default
+    };
+
+    const BASE_CAPEX = 12.0;    // 억 원
+    const ANNUAL_OPEX = 0.55;   // 억 원 (5,500만 원)
+    const ANNUAL_CO2_TON = 2560; // 톤/년
+    const CHP_REDUCTION_TON = 1974.9; // 한국환경공단 3,590.7 * 0.55 MW
+
+    function updateSimulator() {
+      const netCapex = BASE_CAPEX * (1 - simState.subsidyRate);
+      const co2Revenue = (ANNUAL_CO2_TON * simState.co2PriceMan) / 10000; // 억 원
+
+      // Carbon credit calculation
+      let creditRevenue = 0;
+      if (simState.carbonScenario === '2026') {
+        creditRevenue = (CHP_REDUCTION_TON * 2.5) / 10000; // 약 0.4937억 원
+      } else {
+        // 2030 CBAM: CHP 감축(1,974.9t) + Biogenic CO2 포집 대체(2,560t) = 4,534.9t * 10만 원/톤
+        creditRevenue = ((CHP_REDUCTION_TON + ANNUAL_CO2_TON) * 10.0) / 10000; // 약 4.5349억 원
+      }
+
+      const totalRevenue = co2Revenue + creditRevenue;
+      const ebitda = totalRevenue - ANNUAL_OPEX;
+      const paybackYears = netCapex / ebitda;
+      const paybackMonths = paybackYears * 12;
+      const cumYear10 = -netCapex + ebitda * 10;
+
+      // Update DOM
+      document.getElementById('co2PriceDisplay').textContent = `${simState.co2PriceMan}만 원 / 톤`;
+      document.getElementById('outCapex').textContent = `${netCapex.toFixed(2)}억 원`;
+      document.getElementById('outCapexSub').textContent =
+        simState.subsidyRate > 0
+          ? `총 12.0억 중 ${Math.round(simState.subsidyRate * 100)}% 국고보조`
+          : '보조금 미적용 (전액 자체 투자)';
+
+      document.getElementById('outRevenue').textContent = `${totalRevenue.toFixed(2)}억 원`;
+      document.getElementById('outRevenueSub').textContent = `CO₂ ${co2Revenue.toFixed(2)}억 + 크레딧 ${creditRevenue.toFixed(2)}억`;
+      document.getElementById('outEbitda').textContent = `${ebitda.toFixed(2)}억 원`;
+
+      if (paybackYears < 1) {
+        document.getElementById('outPayback').textContent = `약 ${paybackMonths.toFixed(1)}개월`;
+      } else {
+        document.getElementById('outPayback').textContent = `약 ${paybackYears.toFixed(2)}년`;
+      }
+      document.getElementById('outPaybackSub').textContent =
+        `${paybackYears.toFixed(2)}년 (10년 누적 +${cumYear10.toFixed(1)}억)`;
+
+      // Update 10-Year Cumulative Cash Flow Chart
+      const years = ['0년차', '1년', '2년', '3년', '4년', '5년', '6년', '7년', '8년', '9년', '10년'];
+      const cashData = years.map((_, idx) => Number((-netCapex + ebitda * idx).toFixed(2)));
+
+      if (!cashFlowChart) {
+        const ctx3 = document.getElementById('cashFlowChart').getContext('2d');
+        cashFlowChart = new Chart(ctx3, {
+          type: 'line',
+          data: {
+            labels: years,
+            datasets: [{
+              label: '누적 순현금흐름 (억 원)',
+              data: cashData,
+              borderColor: '#059669',
+              backgroundColor: 'rgba(5, 150, 105, 0.12)',
+              borderWidth: 3,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#059669',
+              pointBorderWidth: 2.5,
+              pointRadius: 4,
+              fill: true,
+              tension: 0.2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                grid: { color: '#f1f5f9' },
+                ticks: {
+                  callback: (val) => `${val}억`,
+                  font: { size: 11, weight: '600' }
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 11, weight: '600' } }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => ` 누적 순현금흐름: ${ctx.raw >= 0 ? '+' : ''}${ctx.raw}억 원`
+                }
+              }
+            }
+          }
+        });
+      } else {
+        cashFlowChart.data.datasets[0].data = cashData;
+        cashFlowChart.update();
+      }
+    }
+
+    // Event Listeners for Simulator Controls
+    document.querySelectorAll('.sim-btn-subsidy').forEach(btn => {
+      btn.addEventListener('click', () => {
+        simState.subsidyRate = parseFloat(btn.dataset.subsidy);
+        document.querySelectorAll('.sim-btn-subsidy').forEach(b => {
+          b.className = 'sim-btn-subsidy px-3 py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition';
+        });
+        btn.className = 'sim-btn-subsidy px-3 py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800 cursor-pointer transition';
+        updateSimulator();
+      });
+    });
+
+    document.querySelectorAll('.sim-btn-carbon').forEach(btn => {
+      btn.addEventListener('click', () => {
+        simState.carbonScenario = btn.dataset.carbon;
+        document.querySelectorAll('.sim-btn-carbon').forEach(b => {
+          b.className = 'sim-btn-carbon w-full text-left px-4 py-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 cursor-pointer transition flex items-center justify-between';
+        });
+        btn.className = 'sim-btn-carbon w-full text-left px-4 py-3 rounded-xl text-xs font-bold border-2 border-sky-600 bg-sky-50 text-sky-900 cursor-pointer transition flex items-center justify-between';
+        updateSimulator();
+      });
+    });
+
+    document.getElementById('co2PriceSlider').addEventListener('input', (e) => {
+      simState.co2PriceMan = Number(e.target.value);
+      updateSimulator();
+    });
+
+    // Initialize everything on load
+    window.addEventListener('DOMContentLoaded', () => {
+      renderStageDetail(0);
+      initStaticCharts();
+      updateSimulator();
+    });
+  </script>
+</body>
+</html>
