@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>350kW 가스엔진 연계 자립형 쿼드제너레이션 & CO2 포집 시스템 (R1 업데이트)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 320px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-[#0f172a] text-slate-100 font-sans antialiased selection:bg-cyan-500 selection:text-slate-950 min-h-screen">
+
+    <!-- Sticky Header & Navigation -->
+    <header class="bg-slate-950/90 border-b border-slate-800 py-5 px-4 sm:px-8 sticky top-0 z-50 backdrop-blur-md shadow-lg">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-950/80 border border-cyan-500/40 text-cyan-400 text-xs font-bold uppercase tracking-wider mb-2">
+                    <span>⚡ CATech Quadgeneration System Report (R1 Updated)</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+                    350kW 가스엔진 연계 자립형 쿼드제너레이션 &amp; CO<sub>2</sub> 포집 시스템
+                </h1>
+                <p class="text-slate-400 text-xs sm:text-sm mt-1">
+                    Pre-Cooler + SCR + 200kW 폐열 회수 + 4℃ 급랭 + CALF-20 4-Bed VTSA + 75 bar 액화 저장
+                </p>
+            </div>
+            <nav class="flex flex-wrap items-center gap-2">
+                <a href="#architecture" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 transition">공정 구조</a>
+                <a href="#thermodynamics" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-blue-400 border border-slate-700 transition">열역학 수지</a>
+                <a href="#vtsa-cycle" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-slate-700 transition">4-Bed VTSA</a>
+                <a href="#materials" class="px-3 py-2 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-700 transition">소재 비교</a>
+                <a href="#economics" class="px-3.5 py-2 text-xs font-bold rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition shadow-md shadow-cyan-500/20">경제성·수익모델</a>
+            </nav>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-8 py-8 space-y-14">
+
+        <!-- Top 6 KPI Cards -->
+        <section aria-label="핵심 성과 지표" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div class="bg-[#1e293b]/90 border border-slate-700/70 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-cyan-500/60 transition">
+                <span class="text-xs font-semibold text-slate-400">발전기 출력</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span class="text-3xl font-black text-cyan-400">350</span>
+                    <span class="text-sm font-bold text-slate-300">kW</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-2">천연가스 / 바이오가스</span>
+            </div>
+
+            <div class="bg-[#1e293b]/90 border border-slate-700/70 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-amber-500/60 transition">
+                <span class="text-xs font-semibold text-slate-400">폐열 회수량</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span class="text-3xl font-black text-amber-400">200</span>
+                    <span class="text-sm font-bold text-slate-300">kW</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-2">120℃ 온수 순환 루프</span>
+            </div>
+
+            <div class="bg-[#1e293b]/90 border border-slate-700/70 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-blue-500/60 transition">
+                <span class="text-xs font-semibold text-slate-400">칠러 급랭 온도</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span class="text-3xl font-black text-blue-400">4</span>
+                    <span class="text-sm font-bold text-slate-300">℃</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-2">34~46 RT급, 에틸렌 글리콜 혼합</span>
+            </div>
+
+            <div class="bg-[#1e293b]/90 border border-slate-700/70 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-emerald-500/60 transition">
+                <span class="text-xs font-semibold text-slate-400">에너지 자립도</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span class="text-3xl font-black text-emerald-400">100</span>
+                    <span class="text-sm font-bold text-slate-300">%</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-2">외부 추가 연료비 0원</span>
+            </div>
+
+            <div class="bg-[#1e293b]/90 border border-slate-700/70 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-cyan-400/60 transition">
+                <span class="text-xs font-semibold text-slate-400">CO<sub>2</sub> 포집 규모</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span class="text-2xl sm:text-3xl font-black text-cyan-300">1,200</span>
+                    <span class="text-xs font-bold text-slate-300">톤/년</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-2">150 kg/h (연 8,000시간)</span>
+            </div>
+
+            <div class="bg-[#1e293b]/90 border border-slate-700/70 rounded-2xl p-4 flex flex-col justify-between shadow-lg hover:border-emerald-400/60 transition">
+                <span class="text-xs font-semibold text-slate-400">투자 회수 기간</span>
+                <div class="mt-2 flex items-baseline gap-1">
+                    <span class="text-3xl font-black text-emerald-300">3~5</span>
+                    <span class="text-sm font-bold text-slate-300">년</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-2">아민 대비 OPEX 80% 절감</span>
+            </div>
+        </section>
+
+        <!-- Section 1: 쿼드제너레이션 통합 공정 아키텍처 (Updated) -->
+        <section id="architecture" class="scroll-mt-28 bg-[#1e293b]/60 border border-slate-700/80 rounded-2xl p-6 md:p-8 shadow-xl space-y-6">
+            <div class="border-l-4 border-cyan-500 pl-4">
+                <h2 class="text-xl md:text-2xl font-bold text-white flex items-center gap-2">
+                    <span>⚙️</span> 1. 쿼드제너레이션 통합 공정 아키텍처 (R1 Updated)
+                </h2>
+                <p class="text-slate-300 text-sm mt-1 leading-relaxed">
+                    배기가스 전단에 <strong class="text-cyan-400">Pre-Cooler(사전 냉각기)</strong>를 신규 도입하여 SCR 촉매 반응 온도를 최적화하고 배압을 30~50% 저감합니다. 회수된 200kW 폐열은 4℃ 급랭과 120℃ 탈착에 자립 분배되며, 포집된 CO<sub>2</sub>는 랭킨사이클 동력을 활용해 75 bar 고순도 액체 CO<sub>2</sub>로 저장됩니다.
+                </p>
+            </div>
+
+            <!-- 5-Step Horizontal Flow Diagram -->
+            <div class="grid grid-cols-1 md:grid-cols-5 gap-3 items-stretch">
+                <!-- Step 1 -->
+                <div class="relative bg-slate-900 border border-slate-700 rounded-xl p-4 flex flex-col justify-between text-center hover:border-slate-500 transition">
+                    <div>
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 mb-2">STAGE 01</span>
+                        <div class="text-2xl mb-1">🔥</div>
+                        <h3 class="font-bold text-white text-sm">350kW 가스엔진 발전기</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        400~500℃ 고온 배기가스 배출<br>
+                        <span class="text-slate-300 font-semibold">1,500~2,000 kg/h</span>
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="relative bg-cyan-950/30 border border-cyan-500/50 rounded-xl p-4 flex flex-col justify-between text-center shadow-md shadow-cyan-950/40">
+                    <div>
+                        <span class="inline-block text-[10px] font-extrabold px-2 py-0.5 rounded bg-cyan-500 text-slate-950 mb-2">[NEW] STAGE 02</span>
+                        <div class="text-2xl mb-1">🌡️</div>
+                        <h3 class="font-bold text-cyan-300 text-sm">Pre-Cooler (사전 냉각기)</h3>
+                    </div>
+                    <p class="text-xs text-cyan-100/80 mt-2 leading-relaxed">
+                        SCR 촉매 최적 구간(250~400℃) 정밀 제어<br>
+                        <span class="text-cyan-300 font-semibold">배압 30~50% 감소</span>
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="relative bg-slate-900 border border-slate-700 rounded-xl p-4 flex flex-col justify-between text-center hover:border-slate-500 transition">
+                    <div>
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300 mb-2">STAGE 03</span>
+                        <div class="text-2xl mb-1">🛡️</div>
+                        <h3 class="font-bold text-white text-sm">SCR 설비</h3>
+                    </div>
+                    <p class="text-xs text-slate-400 mt-2 leading-relaxed">
+                        요소수 분사 촉매 환원<br>
+                        <span class="text-slate-300 font-semibold">NO<sub>x</sub> → N<sub>2</sub> + H<sub>2</sub>O 무해화</span>
+                    </p>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="relative bg-amber-950/25 border border-amber-500/50 rounded-xl p-4 flex flex-col justify-between text-center">
+                    <div>
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 mb-2">STAGE 04</span>
+                        <div class="text-2xl mb-1">♨️</div>
+                        <h3 class="font-bold text-amber-300 text-sm">응축형 열교환기</h3>
+                    </div>
+                    <p class="text-xs text-amber-100/80 mt-2 leading-relaxed">
+                        120℃ 1차 냉각 및<br>
+                        <span class="text-amber-300 font-semibold">200kW 핵심 폐열 회수</span>
+                    </p>
+                </div>
+
+                <!-- Step 5 -->
+                <div class="relative bg-emerald-950/25 border border-emerald-500/50 rounded-xl p-4 flex flex-col justify-between text-center">
+                    <div>
+                        <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 mb-2">STAGE 05</span>
+                        <div class="text-2xl mb-1">🧪</div>
+                        <h3 class="font-bold text-emerald-300 text-sm">4-Bed VTSA &amp; 액화 저장</h3>
+                    </div>
+                    <p class="text-xs text-emerald-100/80 mt-2 leading-relaxed">
+                        4℃ 저온 흡착 · 랭킨사이클 동력<br>
+                        <span class="text-emerald-300 font-semibold">75 bar 고순도 액체 CO<sub>2</sub></span>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Two-Column Heat Split Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
+                <!-- Loop A -->
+                <div class="bg-slate-900/90 border border-blue-500/40 rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-bold text-blue-400 text-sm sm:text-base flex items-center gap-2">
+                                <span>❄️</span> 루프 A: 흡수식 냉온수기 (141.7 kW 투입)
+                            </span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-blue-950 text-blue-300 border border-blue-700/60">COP 0.7 적용</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            회수 폐열 141.7 kW를 <strong class="text-blue-300">LiBr-H<sub>2</sub>O + 에틸렌 글리콜 혼합</strong> 흡수식 냉온수기(34~46 RT급) 발생기에 투입하여 결정화 없이 4℃ 냉각수를 생산하고 배기가스를 급랭·제습합니다.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-lg border border-slate-800 text-center">
+                        <div>
+                            <div class="text-[11px] text-slate-400">생산 냉각 능력</div>
+                            <div class="text-sm font-extrabold text-blue-400 mt-0.5">99.2 kW</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">급랭 요구 부하</div>
+                            <div class="text-sm font-extrabold text-slate-200 mt-0.5">70~80 kW</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">냉각 여유율</div>
+                            <div class="text-sm font-extrabold text-emerald-400 mt-0.5">+20% 이상</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Loop B -->
+                <div class="bg-slate-900/90 border border-amber-500/40 rounded-xl p-5 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="font-bold text-amber-400 text-sm sm:text-base flex items-center gap-2">
+                                <span>♨️</span> 루프 B: TSA 베드 탈착 재생 (58.3 kW 투입)
+                            </span>
+                            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-amber-950 text-amber-300 border border-amber-700/60">120℃ 간접 가열</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed mb-4">
+                            CALF-20의 낮은 탈착열(<strong class="text-amber-300">39 kJ/mol</strong>)과 베드 승온 현열 및 열손실 10%를 모두 반영한 58.3 kW 폐열만으로 시간당 150 kg의 고순도 CO<sub>2</sub>를 안정적으로 분리합니다.
+                        </p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 bg-slate-950 p-3 rounded-lg border border-slate-800 text-center">
+                        <div>
+                            <div class="text-[11px] text-slate-400">CALF-20 탈착열</div>
+                            <div class="text-sm font-extrabold text-amber-400 mt-0.5">39 kJ/mol</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">시간당 포집량</div>
+                            <div class="text-sm font-extrabold text-cyan-300 mt-0.5">150 kg/h</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-slate-400">총 탈착 부하</div>
+                            <div class="text-sm font-extrabold text-emerald-400 mt-0.5">58.3 kW</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: 열역학적 에너지 수지 및 자립성 검증 -->
+        <section id="thermodynamics" class="scroll-mt-28 space-y-6">
+            <div class="border-l-4 border-blue-500 pl-4">
+                <h2 class="text-xl md:text-2xl font-bold text-white">
+                    2. 열역학적 에너지 수지 및 자립성 검증
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">
+                    200kW 회수 폐열만으로 TSA 탈착(58.3 kW)과 흡수식 냉온수기 구동(141.7 kW)을 100% 자립 충족하며, 생산된 냉각 능력(99.2 kW)은 배기가스 급랭 요구 부하(70~80 kW) 대비 20% 이상의 여유율을 확보합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Doughnut Chart -->
+                <div class="bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-cyan-300 mb-1 flex items-center gap-2">
+                            <span>📊</span> 200kW 폐열 에너지 정량 분배
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            TSA 탈착 58.3 kW (29.15%) vs 흡수식 칠러 구동 141.7 kW (70.85%)
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="heatDistributionChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Bar Chart -->
+                <div class="bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-emerald-300 mb-1 flex items-center gap-2">
+                            <span>❄️</span> 흡수식 칠러 냉각 능력 vs 요구 부하
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            생산 냉각 능력 99.2 kW vs 요구 부하 70~80 kW (+20% 이상 여유율)
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="coolingMarginChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Summary Table -->
+            <div class="bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <span>📋</span> 핵심 열 및 냉각 수지 요약
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700 bg-slate-900/70 text-slate-300">
+                                <th class="py-3 px-4 font-bold rounded-tl-lg">구분 항목</th>
+                                <th class="py-3 px-4 font-bold">에너지 / 물질 수지</th>
+                                <th class="py-3 px-4 font-bold rounded-tr-lg">공정 사양 및 역할</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/60 text-slate-300">
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="py-3 px-4 font-semibold text-white">총 회수 폐열</td>
+                                <td class="py-3 px-4 font-bold text-amber-400">200 kW (120℃ 온수)</td>
+                                <td class="py-3 px-4">SCR 후단 응축형 열교환기 회수</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="py-3 px-4 font-semibold text-white">TSA 탈착 소요열</td>
+                                <td class="py-3 px-4 font-bold text-amber-300">58.3 kW (39 kJ/mol)</td>
+                                <td class="py-3 px-4">CO<sub>2</sub> 150 kg/h 분리 및 베드 현열/손실 반영</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="py-3 px-4 font-semibold text-white">흡수식 냉온수기 투입열</td>
+                                <td class="py-3 px-4 font-bold text-blue-400">141.7 kW</td>
+                                <td class="py-3 px-4">200 kW - 58.3 kW (발생기 구동 열원)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/50 transition">
+                                <td class="py-3 px-4 font-semibold text-white">흡수식 냉각 능력</td>
+                                <td class="py-3 px-4 font-bold text-cyan-400">99.2 kW (4℃ 냉수)</td>
+                                <td class="py-3 px-4">COP 0.7 적용 (34~46 RT급)</td>
+                            </tr>
+                            <tr class="hover:bg-slate-800/50 transition bg-emerald-950/20">
+                                <td class="py-3 px-4 font-semibold text-white">배기가스 급랭 요구 부하</td>
+                                <td class="py-3 px-4 font-bold text-emerald-400">70~80 kW</td>
+                                <td class="py-3 px-4">120℃ → 4℃ 냉각 및 수분 응축 잠열 제거 (<strong class="text-emerald-300">+20% 이상 여유</strong>)</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: 4-Bed VTSA 연속 공정 사이클 -->
+        <section id="vtsa-cycle" class="scroll-mt-28 space-y-6">
+            <div class="border-l-4 border-emerald-500 pl-4">
+                <h2 class="text-xl md:text-2xl font-bold text-white">
+                    3. 4-Bed VTSA 연속 공정 사이클 (기계적 병목 현상 제로)
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">
+                    4개의 흡착 베드가 4단계 사이클을 교차 운전하여 중단 없는 연속 CO<sub>2</sub> 포집을 구현하며, 열/압력 균등화와 진공 탈착으로 에너지 손실을 최소화합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <!-- Step 1 -->
+                <div class="bg-[#1e293b]/80 border border-blue-500/40 rounded-2xl p-5 shadow-lg flex flex-col justify-between hover:-translate-y-1 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-500/20 text-blue-300 text-xs font-extrabold">STEP 1</span>
+                            <span class="text-xl">❄️</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">저온 흡착 (4℃)</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            4℃로 급랭된 배기가스가 유입되어 발열 반응인 물리 흡착 용량을 극대화합니다. 필요시 <strong class="text-blue-300">실리카겔 가드 베드</strong> 적층으로 잔여 수분을 완벽 차단합니다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] font-semibold text-blue-400">
+                        CO<sub>2</sub> 선택적 물리 흡착 극대화
+                    </div>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="bg-[#1e293b]/80 border border-cyan-500/40 rounded-2xl p-5 shadow-lg flex flex-col justify-between hover:-translate-y-1 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-cyan-500/20 text-cyan-300 text-xs font-extrabold">STEP 2</span>
+                            <span class="text-xl">⚖️</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">압력/열 균등화 (Equalization)</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            인접 베드 간 연결을 통해 압력과 열에너지를 상호 회수하여 에너지 손실을 최소화하고, 급격한 온도·압력 변화로 인한 밸브 열화를 방지합니다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] font-semibold text-cyan-400">
+                        열손실 최소화 · 밸브 수명 보호
+                    </div>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="bg-[#1e293b]/80 border border-amber-500/40 rounded-2xl p-5 shadow-lg flex flex-col justify-between hover:-translate-y-1 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 text-xs font-extrabold">STEP 3</span>
+                            <span class="text-xl">♨️</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">고온 탈착 &amp; 진공 (120℃)</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            120℃ 폐열 온수로 간접 가열함과 동시에 소형 진공 펌프(<strong class="text-amber-300">0.1 bar 이하</strong>)를 가동하여 잔류 CO<sub>2</sub>를 완전히 끌어냅니다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] font-semibold text-amber-400">
+                        탈착 수율 95% 이상 달성
+                    </div>
+                </div>
+
+                <!-- Step 4 -->
+                <div class="bg-[#1e293b]/80 border border-emerald-500/40 rounded-2xl p-5 shadow-lg flex flex-col justify-between hover:-translate-y-1 transition">
+                    <div>
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 text-xs font-extrabold">STEP 4</span>
+                            <span class="text-xl">🔄</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2">급랭 준비 (Cooling)</h3>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            흡수식 칠러에서 공급되는 4℃ 냉각수로 탈착이 완료된 뜨거운 베드를 신속하게 냉각하여 다음 흡착 사이클에 즉시 투입되도록 준비합니다.
+                        </p>
+                    </div>
+                    <div class="mt-4 pt-3 border-t border-slate-700/70 text-[11px] font-semibold text-emerald-400">
+                        신속 냉각 · 연속 사이클 완성
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: CO2 흡착 소재 심층 비교 (CALF-20 채택 근거) -->
+        <section id="materials" class="scroll-mt-28 space-y-6">
+            <div class="border-l-4 border-amber-500 pl-4">
+                <h2 class="text-xl md:text-2xl font-bold text-white">
+                    4. CO<sub>2</sub> 흡착 소재 심층 비교 (CALF-20 채택 근거)
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">
+                    4℃ 저온 급랭 환경에서는 배기가스 내 수분 포화도가 상승하므로, 수분에 의한 구조 붕괴를 원천 차단하고 낮은 폐열로 재생 가능한 <strong class="text-cyan-400">CALF-20 MOF</strong>가 유일한 최적 솔루션입니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+                <!-- Radar Chart -->
+                <div class="lg:col-span-7 bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-emerald-400 mb-1 flex items-center gap-2">
+                            <span>🎯</span> 흡착 소재 5대 핵심 성능 다차원 평가
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            CO<sub>2</sub> 포집 용량 · CO<sub>2</sub>/N<sub>2</sub> 선택성 · 수분 내구성 · 탈착 에너지 경제성 · 사이클 수명
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="adsorbentRadarChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- CALF-20 Highlight Cards -->
+                <div class="lg:col-span-5 flex flex-col justify-between gap-4">
+                    <div class="bg-cyan-950/35 border border-cyan-500/50 rounded-2xl p-5 shadow-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-cyan-300 text-sm">💧 강한 소수성 포켓 (Hydrophobic Pocket)</h4>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">핵심 메커니즘</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            울트라 마이크로 기공 구조가 물 분자의 수소 결합 네트워크 형성을 공간적으로 원천 차단하여, 고습도 배기가스에서도 수분 침투를 막아냅니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#1e293b]/80 border border-emerald-500/40 rounded-2xl p-5 shadow-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-emerald-300 text-sm">🛡️ 협동적 배제 (Cooperative Exclusion)</h4>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">선택성 극대화</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            CO<sub>2</sub>와 수분이 동시에 유입될 경우 CO<sub>2</sub> 분자가 물 분자의 흡착을 오히려 억제하고 기공 자리를 우선 점유하는 혁신적 특성을 발휘합니다.
+                        </p>
+                    </div>
+
+                    <div class="bg-[#1e293b]/80 border border-amber-500/40 rounded-2xl p-5 shadow-lg">
+                        <div class="flex items-center justify-between mb-2">
+                            <h4 class="font-bold text-amber-300 text-sm">♾️ 압도적 내구성 &amp; 초저유지비</h4>
+                            <span class="text-[11px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300">3~5년 수명</span>
+                        </div>
+                        <p class="text-xs text-slate-300 leading-relaxed">
+                            스팀 및 산성 가스 노출 환경에서도 <strong class="text-white">45만 회 이상</strong>의 흡탈착 사이클을 유지하며, 3~5년 수명 보장으로 연간 유지비가 <strong class="text-amber-300">톤당 $2~3</strong> 수준에 불과합니다.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Material Comparison Table -->
+            <div class="bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl">
+                <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+                    <span>🔬</span> 탄소 포집 기술 및 소재별 정량 비교 (OPEX Winner)
+                </h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                        <thead>
+                            <tr class="border-b border-slate-700 bg-slate-900/80 text-slate-300">
+                                <th class="py-3 px-4 font-bold">특성 지표</th>
+                                <th class="py-3 px-4 font-bold">아민 습식 (Amine)</th>
+                                <th class="py-3 px-4 font-bold">활성탄 (AC)</th>
+                                <th class="py-3 px-4 font-bold">Mg-MOF-74</th>
+                                <th class="py-3 px-4 font-extrabold text-cyan-300 bg-cyan-950/40 border-x border-t border-cyan-500/40">CALF-20 (VTSA)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-700/60 text-slate-300">
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-white">CO<sub>2</sub> 흡착 용량 (저압)</td>
+                                <td class="py-3 px-4">보통</td>
+                                <td class="py-3 px-4 text-slate-400">매우 낮음 (1.0~2.0)</td>
+                                <td class="py-3 px-4">매우 높음 (7.0~8.6)</td>
+                                <td class="py-3 px-4 font-bold text-cyan-300 bg-cyan-950/30 border-x border-cyan-500/40">우수 (2.6~4.07 mmol/g)</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-white">수분 저항성</td>
+                                <td class="py-3 px-4">보통 (열화 발생)</td>
+                                <td class="py-3 px-4">우수</td>
+                                <td class="py-3 px-4 text-red-400 font-semibold">최하 (구조 붕괴)</td>
+                                <td class="py-3 px-4 font-bold text-emerald-300 bg-cyan-950/30 border-x border-cyan-500/40">최상 (소수성, 영구 유지)</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-white">재생 에너지 요구량</td>
+                                <td class="py-3 px-4 text-red-400">막대함 (&gt; 80 kJ/mol)</td>
+                                <td class="py-3 px-4">낮음</td>
+                                <td class="py-3 px-4 text-amber-400">매우 높음 (73 kJ/mol)</td>
+                                <td class="py-3 px-4 font-bold text-emerald-300 bg-cyan-950/30 border-x border-cyan-500/40">매우 낮음 (39 kJ/mol)</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-white">연료비 (에너지 비용)</td>
+                                <td class="py-3 px-4 text-red-400">높음 (스팀 추가 생산)</td>
+                                <td class="py-3 px-4">없음 (폐열 활용)</td>
+                                <td class="py-3 px-4">없음 (폐열 활용)</td>
+                                <td class="py-3 px-4 font-bold text-cyan-300 bg-cyan-950/30 border-x border-cyan-500/40">0원 (100% 폐열 활용)</td>
+                            </tr>
+                            <tr>
+                                <td class="py-3 px-4 font-semibold text-white">OPEX / CO<sub>2</sub> 1톤</td>
+                                <td class="py-3 px-4">기준 비용 (Baseline)</td>
+                                <td class="py-3 px-4">잦은 교체 및 거대 설비</td>
+                                <td class="py-3 px-4">수명 매우 짧음</td>
+                                <td class="py-3 px-4 font-extrabold text-emerald-300 bg-cyan-950/40 border-x border-b border-cyan-500/40">
+                                    아민 대비 OPEX 80% 절감<br>
+                                    <span class="text-xs font-normal text-cyan-200">(연간 유지비 단 $2~3 수준)</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: 경제성 분석, K-ETS 및 순환 경제 수익 모델 -->
+        <section id="economics" class="scroll-mt-28 space-y-6">
+            <div class="border-l-4 border-cyan-400 pl-4">
+                <h2 class="text-xl md:text-2xl font-bold text-white">
+                    5. 경제성 분석, K-ETS 및 순환 경제 수익 모델
+                </h2>
+                <p class="text-slate-300 text-sm mt-1">
+                    연료비 0원 구조로 아민 공정 대비 OPEX를 약 80% 절감하며, 정부 보조금·K-ETS 배출권 상쇄·75 bar 액화탄산 판매를 결합해 <strong class="text-emerald-400">단 3~5년</strong>의 압도적인 투자 회수(ROI)를 달성합니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- OPEX Comparison Bar Chart -->
+                <div class="bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-amber-400 mb-1 flex items-center gap-2">
+                            <span>💸</span> 포집 기술별 CO<sub>2</sub> 1톤당 OPEX 비교 ($/ton)
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            아민 습식($85) 대비 폐열 연계 CALF-20 TSA($18)는 약 79~80% 운영비 절감
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="opexComparisonChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- 10-Year Cumulative ROI Line Chart -->
+                <div class="bg-[#1e293b]/80 border border-slate-700 rounded-2xl p-6 shadow-xl flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-base font-bold text-emerald-400 mb-1 flex items-center gap-2">
+                            <span>📈</span> 10개년 누적 수지 및 투자 회수 시나리오 (억원)
+                        </h3>
+                        <p class="text-xs text-slate-400 mb-4">
+                            CAPEX 1.5억 기준 · KAU25(24,000원/톤, 연 ~3,000만 원) + 액화탄산 판매 수익 반영
+                        </p>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="paybackLineChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Two-Part Business Strategy Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Cost Defense -->
+                <div class="bg-[#1e293b]/80 border border-blue-500/40 rounded-2xl p-6 shadow-xl space-y-4">
+                    <h3 class="text-base font-bold text-blue-300 flex items-center gap-2">
+                        <span>🛡️</span> 전략 I: 비용 방어 (CAPEX 혁신 &amp; K-ETS 상쇄)
+                    </h3>
+                    <div class="space-y-3 text-xs sm:text-sm text-slate-300">
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+                            <div class="font-bold text-white mb-1">1. 환경부 '탄소중립설비 지원사업' 국고 보조</div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                초기 설비 투자비(CAPEX)의 <strong class="text-emerald-400">중소기업 최대 70%</strong>, <strong class="text-blue-300">대기업 30%</strong> 국고 보조금 지원으로 초기 자금 부담 획기적 경감.
+                            </p>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+                            <div class="font-bold text-white mb-1">2. CALF-20 소재 양산화 단가 하락</div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                마이크로파 합성법 등 대량 생산 기술 발전으로 흡착제 도입 단가가 지속 하락하여 설비 경제성 극대화.
+                            </p>
+                        </div>
+                        <div class="bg-slate-900/80 border border-slate-800 rounded-xl p-4">
+                            <div class="font-bold text-white mb-1">3. K-ETS 배출권 구매 비용 상쇄</div>
+                            <p class="text-xs text-slate-400 leading-relaxed">
+                                연 1,200톤 포집 기준, KAU25 톤당 24,000원 적용 시 <strong class="text-cyan-300">연 약 3,000만 원</strong> 상쇄 효과 (중장기 EU ETS 수준 도달 시 <strong class="text-amber-300">연 1억 원 이상</strong> 가치 전망).
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Circular Economy Revenue -->
+                <div class="bg-[#1e293b]/80 border border-emerald-500/40 rounded-2xl p-6 shadow-xl space-y-4">
+                    <h3 class="text-base font-bold text-emerald-300 flex items-center gap-2">
+                        <span>💎</span> 전략 II: 순환 경제 부가 수익 (75 bar 고순도 액화탄산 3대 수요처)
+                    </h3>
+                    <p class="text-xs text-slate-400">
+                        규제 대응용 '비용 센터(Cost Center)'에서 고순도 액화탄산을 지역 산업에 공급하는 '수익 창출원(Cash Cow)'으로 전환합니다.
+                    </p>
+                    <div class="space-y-3">
+                        <div class="bg-slate-900/80 border border-emerald-500/20 rounded-xl p-4 flex items-start gap-3">
+                            <div class="text-2xl">🌱</div>
+                            <div>
+                                <div class="font-bold text-white text-sm">1. 스마트팜 (Smart Farm)</div>
+                                <p class="text-xs text-slate-400 mt-0.5">온실 작물 광합성 및 성장 촉진을 위한 탄산 시비(CO<sub>2</sub> Enrichment) 용도 공급</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-cyan-500/20 rounded-xl p-4 flex items-start gap-3">
+                            <div class="text-2xl">🏗️</div>
+                            <div>
+                                <div class="font-bold text-white text-sm">2. 산업용 실드 가스 (Shield Gas)</div>
+                                <p class="text-xs text-slate-400 mt-0.5">조선 및 중공업·제조업 용접 공정용 고단가 차폐 가스 공급</p>
+                            </div>
+                        </div>
+                        <div class="bg-slate-900/80 border border-amber-500/20 rounded-xl p-4 flex items-start gap-3">
+                            <div class="text-2xl">🥤</div>
+                            <div>
+                                <div class="font-bold text-white text-sm">3. 식음료 산업 (F&amp;B)</div>
+                                <p class="text-xs text-slate-400 mt-0.5">탄산음료 주입용 고순도 탄산 및 콜드체인 저온 유통용 드라이아이스 원료</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-950 border-t border-slate-800 py-7 px-4 text-center text-xs text-slate-400 mt-12">
+        <p>© 2026 CATech Clean Air Technology - 350kW 자립형 쿼드제너레이션 &amp; CO<sub>2</sub> 포집 통합 시스템 심층 분석 보고서 (R1)</p>
+    </footer>
+
+    <!-- Chart.js Visualizations -->
+    <script>
+        Chart.defaults.font.family = '"Noto Sans KR", Inter, sans-serif';
+        Chart.defaults.color = '#94a3b8';
+
+        // 1. Heat Distribution Doughnut Chart
+        new Chart(document.getElementById('heatDistributionChart'), {
+            type: 'doughnut',
+            data: {
+                labels: ['TSA 탈착 가열열 (58.3 kW, 29.15%)', '흡수식 칠러 구동열 (141.7 kW, 70.85%)'],
+                datasets: [{
+                    data: [58.3, 141.7],
+                    backgroundColor: ['#f59e0b', '#3b82f6'],
+                    borderColor: '#1e293b',
+                    borderWidth: 4,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '62%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#cbd5e1', padding: 16, font: { size: 12 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.raw} kW (${((ctx.raw / 200) * 100).toFixed(2)}%)`
+                        }
+                    }
+                }
+            }
+        });
+
+        // 2. Cooling Capacity vs Required Load Bar Chart
+        new Chart(document.getElementById('coolingMarginChart'), {
+            type: 'bar',
+            data: {
+                labels: ['생산 냉각 능력 (COP 0.7)', '급랭 요구 부하 (최소)', '급랭 요구 부하 (최대)'],
+                datasets: [{
+                    label: '열용량 (kW)',
+                    data: [99.2, 70.0, 80.0],
+                    backgroundColor: ['#06b6d4', '#10b981', '#3b82f6'],
+                    borderRadius: 8,
+                    barThickness: 44
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 115,
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8', callback: (v) => v + ' kW' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#cbd5e1', font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.raw} kW`
+                        }
+                    }
+                }
+            }
+        });
+
+        // 3. Adsorbent Performance Radar Chart
+        new Chart(document.getElementById('adsorbentRadarChart'), {
+            type: 'radar',
+            data: {
+                labels: [
+                    'CO2 포집 용량',
+                    'CO2/N2 선택성',
+                    '수분 내구성',
+                    '탈착 에너지 경제성',
+                    '사이클 수명'
+                ],
+                datasets: [
+                    {
+                        label: 'CALF-20 (최종 채택)',
+                        data: [78, 98, 96, 90, 98],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'rgba(6, 182, 212, 0.25)',
+                        borderWidth: 2.5,
+                        pointBackgroundColor: '#06b6d4'
+                    },
+                    {
+                        label: 'Mg-MOF-74',
+                        data: [98, 86, 12, 28, 18],
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                        borderWidth: 1.8,
+                        pointBackgroundColor: '#f59e0b'
+                    },
+                    {
+                        label: '활성탄 (AC)',
+                        data: [28, 22, 84, 88, 72],
+                        borderColor: '#94a3b8',
+                        backgroundColor: 'rgba(148, 163, 184, 0.15)',
+                        borderWidth: 1.8,
+                        pointBackgroundColor: '#94a3b8'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    r: {
+                        min: 0,
+                        max: 100,
+                        angleLines: { color: '#334155' },
+                        grid: { color: '#334155' },
+                        pointLabels: { color: '#e2e8f0', font: { size: 11, weight: '600' } },
+                        ticks: { display: false, backdropColor: 'transparent' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#cbd5e1', padding: 14, font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // 4. OPEX Comparison Bar Chart
+        new Chart(document.getElementById('opexComparisonChart'), {
+            type: 'bar',
+            data: {
+                labels: ['아민 습식 포집 (기존)', '외부 스팀 TSA (일반)', '폐열 연계 CALF-20 TSA (제안)'],
+                datasets: [{
+                    label: 'OPEX ($/ton CO2)',
+                    data: [85, 65, 18],
+                    backgroundColor: ['#ef4444', '#f59e0b', '#10b981'],
+                    borderRadius: 8,
+                    barThickness: 44
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8', callback: (v) => '$' + v }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#cbd5e1', font: { size: 11 } }
+                    }
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ` $${ctx.raw} / ton CO2`
+                        }
+                    }
+                }
+            }
+        });
+
+        // 5. 10-Year Cumulative Financial ROI Line Chart
+        new Chart(document.getElementById('paybackLineChart'), {
+            type: 'line',
+            data: {
+                labels: ['0년', '1년', '2년', '3년', '4년', '5년', '6년', '7년', '8년', '9년', '10년'],
+                datasets: [
+                    {
+                        label: '중소기업 (정부지원 70%, 자부담 0.45억)',
+                        data: [-0.45, -0.05, 0.35, 0.75, 1.15, 1.55, 1.95, 2.35, 2.75, 3.15, 3.55],
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                        borderWidth: 3,
+                        tension: 0.25,
+                        fill: true
+                    },
+                    {
+                        label: '대기업 (정부지원 30%, 자부담 1.05억)',
+                        data: [-1.05, -0.65, -0.25, 0.15, 0.55, 0.95, 1.35, 1.75, 2.15, 2.55, 2.95],
+                        borderColor: '#06b6d4',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2.5,
+                        tension: 0.25
+                    },
+                    {
+                        label: '자체 투자 (CAPEX 1.5억 전액)',
+                        data: [-1.50, -1.10, -0.70, -0.30, 0.10, 0.50, 0.90, 1.30, 1.70, 2.10, 2.50],
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        borderDash: [6, 4],
+                        tension: 0.25
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    y: {
+                        grid: { color: '#334155' },
+                        ticks: { color: '#94a3b8', callback: (v) => v + '억' }
+                    },
+                    x: {
+                        grid: { color: '#1e293b' },
+                        ticks: { color: '#cbd5e1' }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: '#cbd5e1', padding: 12, font: { size: 11 } }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.dataset.label}: ${ctx.raw}억원`
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
